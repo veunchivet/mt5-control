@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0c11">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Chivet MT5">
+<title>Chivet-kh MT5 Control</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Khmer:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- MetaApi SDK (UMD). If unpkg fails, the app loads the jsDelivr copy automatically. -->
+<script src="https://unpkg.com/metaapi.cloud-sdk@29.3.4/dists/umd/index.js" defer></script>
+<style>
+:root{
+  --bg:#0a0c11; --bg2:#0f1218; --card:#141821; --card2:#191e29; --line:#232a38; --line2:#2c3446;
+  --text:#e9edf5; --muted:#8a93a6; --dim:#5d667a;
+  --gold:#d4af37; --gold2:#f3d36b; --goldbg:rgba(212,175,55,.10);
+  --green:#1fc77e; --greenbg:rgba(31,199,126,.12); --red:#f0465a; --redbg:rgba(240,70,90,.12);
+  --blue:#4f8cff; --radius:16px;
+  --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+  font-family:'Inter','Noto Sans Khmer',system-ui,sans-serif;font-size:14px;line-height:1.45}
+body{min-height:100vh;background:
+  radial-gradient(1200px 500px at 50% -200px,rgba(212,175,55,.10),transparent 60%),var(--bg)}
+.km{font-family:'Noto Sans Khmer','Inter',sans-serif}
+button{font-family:inherit;cursor:pointer;border:none;color:inherit}
+input,select{font-family:inherit;color:var(--text)}
+.num{font-variant-numeric:tabular-nums}
+
+/* Header */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;
+  padding:calc(10px + var(--safe-t)) 16px 10px;background:rgba(10,12,17,.85);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-weight:800;color:#1a1405;
+  background:linear-gradient(135deg,var(--gold2),var(--gold) 55%,#a8841f);box-shadow:0 4px 18px rgba(212,175,55,.35)}
+.title{font-weight:700;font-size:15px;letter-spacing:.2px}
+.sub{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px}
+.status{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);
+  background:var(--card);border:1px solid var(--line);padding:6px 10px;border-radius:999px}
+.mt5btn{font-size:12px;font-weight:700;color:var(--gold2);text-decoration:none;background:var(--goldbg);
+  border:1px solid rgba(212,175,55,.35);padding:6px 10px;border-radius:999px;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--dim)}
+.dot.on{background:var(--green);box-shadow:0 0 0 4px rgba(31,199,126,.18)}
+.dot.wait{background:var(--gold);animation:pulse 1s infinite}
+.dot.err{background:var(--red)}
+@keyframes pulse{50%{opacity:.35}}
+
+main{padding:14px 14px calc(96px + var(--safe-b));max-width:640px;margin:0 auto}
+.view{display:none;animation:fade .2s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* Cards */
+.card{background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line);
+  border-radius:var(--radius);padding:14px;margin-bottom:12px}
+.card.gold{border-color:rgba(212,175,55,.28);background:linear-gradient(160deg,rgba(212,175,55,.09),var(--card) 45%,var(--bg2))}
+.card h3{margin:0 0 10px;font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.3px;display:flex;
+  align-items:center;justify-content:space-between}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat .k{font-size:11px;color:var(--muted)}
+.stat .v{font-size:15px;font-weight:700;margin-top:2px}
+.big{font-size:26px;font-weight:800;letter-spacing:-.5px}
+.pos{color:var(--green)} .neg{color:var(--red)} .goldt{color:var(--gold2)}
+.hero{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:12px}
+.hero .k{font-size:11.5px;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:11px;padding:4px 9px;border-radius:999px;
+  background:var(--card2);border:1px solid var(--line);color:var(--muted)}
+
+/* Symbols */
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;margin-bottom:12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;padding:8px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);
+  font-weight:600;font-size:13px;color:var(--muted)}
+.chip.active{color:#1a1405;background:linear-gradient(135deg,var(--gold2),var(--gold));border-color:transparent}
+.chip.sm{padding:6px 11px;font-size:12px}
+
+/* Price */
+.price{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
+.px{text-align:center;padding:10px 6px;border-radius:12px;background:var(--card2);border:1px solid var(--line);transition:background .25s}
+.px .k{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.5px}
+.px .v{font-size:22px;font-weight:800;margin-top:2px}
+.px.up{background:var(--greenbg)} .px.down{background:var(--redbg)}
+.spread{text-align:center;font-size:11px;color:var(--muted)}
+.spread b{display:block;font-size:14px;color:var(--gold2)}
+
+/* Inputs */
+label.lbl{display:block;font-size:12px;color:var(--muted);margin:0 0 6px}
+.field{width:100%;background:var(--bg2);border:1px solid var(--line2);border-radius:12px;padding:12px 13px;
+  font-size:15px;outline:none;transition:border .15s}
+.field:focus{border-color:var(--gold)}
+select.field{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+  background-position:calc(100% - 18px) 52%,calc(100% - 13px) 52%;background-size:5px 5px;background-repeat:no-repeat;padding-right:32px}
+.stepper{display:grid;grid-template-columns:48px 1fr 48px;gap:8px}
+.stepper button{border-radius:12px;background:var(--card2);border:1px solid var(--line2);font-size:22px;font-weight:600}
+.stepper input{text-align:center;font-weight:700;font-size:18px}
+.row{margin-bottom:12px}
+.hint{font-size:11.5px;color:var(--muted);margin-top:6px;min-height:16px}
+.pwrap{position:relative}
+.pwrap .eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:transparent;color:var(--muted);font-size:12px;padding:6px}
+
+/* Trade buttons */
+.tradebtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.tbtn{padding:14px 10px;border-radius:14px;font-weight:800;font-size:16px;letter-spacing:.5px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.tbtn small{font-size:12px;font-weight:600;opacity:.85}
+.tbtn.sell{background:linear-gradient(180deg,#ff5a6d,#d63347);box-shadow:0 6px 20px rgba(240,70,90,.25)}
+.tbtn.buy{background:linear-gradient(180deg,#2bdc8f,#14a866);box-shadow:0 6px 20px rgba(31,199,126,.25)}
+.tbtn:disabled{opacity:.4;filter:grayscale(.5)}
+.tbtn:active:not(:disabled){transform:scale(.98)}
+
+.btn{padding:11px 14px;border-radius:12px;font-weight:600;font-size:13.5px;background:var(--card2);border:1px solid var(--line2)}
+.btn.gold{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#1a1405;border-color:transparent;font-weight:700}
+.btn.red{background:var(--redbg);color:#ff8494;border-color:rgba(240,70,90,.35)}
+.btn.green{background:var(--greenbg);color:#5fe3a8;border-color:rgba(31,199,126,.35)}
+.btn.ghost{background:transparent}
+.btn.sm{padding:8px 11px;font-size:12.5px;border-radius:10px}
+.btn.block{width:100%}
+.btn:disabled{opacity:.45}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}
+
+/* Positions */
+.plist{display:flex;flex-direction:column;gap:10px}
+.pcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.pcard .h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.tag{font-size:11px;font-weight:800;padding:3px 8px;border-radius:7px;margin-left:6px}
+.tag.buy{background:var(--greenbg);color:var(--green)} .tag.sell{background:var(--redbg);color:var(--red)}
+.tag.pend{background:var(--goldbg);color:var(--gold2)}
+.pcard .meta{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:12px;color:var(--muted);margin-bottom:10px}
+.pcard .meta b{display:block;color:var(--text);font-weight:600;font-size:13px}
+.pcard .acts{display:flex;gap:6px}
+.pcard .acts .btn{flex:1}
+.empty{text-align:center;color:var(--dim);padding:26px 10px;font-size:13px}
+
+/* Toggle */
+.toggle{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}
+.toggle:first-of-type{border-top:none}
+.toggle .t{font-size:13.5px}
+.toggle .d{font-size:11.5px;color:var(--muted)}
+.sw{position:relative;width:46px;height:26px;flex:0 0 auto}
+.sw input{opacity:0;width:0;height:0}
+.sw span{position:absolute;inset:0;background:var(--line2);border-radius:99px;transition:.2s}
+.sw span:before{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.sw input:checked+span{background:var(--gold)}
+.sw input:checked+span:before{transform:translateX(20px)}
+
+/* Tabs */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(4,1fr);
+  background:rgba(12,14,20,.92);backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:6px 6px calc(6px + var(--safe-b))}
+.tab{background:transparent;padding:6px 0;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--dim);font-size:11px;font-weight:600}
+.tab svg{width:22px;height:22px}
+.tab.active{color:var(--gold2)}
+.badge{position:absolute;margin-left:22px;margin-top:-4px;background:var(--gold);color:#1a1405;font-size:10px;font-weight:800;border-radius:99px;padding:0 5px;min-width:16px;text-align:center}
+
+/* Modal */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center}
+.modal.hidden{display:none}
+.sheet{width:100%;max-width:560px;background:var(--card);border:1px solid var(--line2);border-radius:20px 20px 0 0;
+  padding:18px 16px calc(18px + var(--safe-b));animation:up .2s ease}
+@keyframes up{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+.sheet h2{margin:0 0 12px;font-size:17px}
+.sheet .body{margin-bottom:14px}
+.kv{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+.kv span{color:var(--muted)}
+.sheet .foot{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
+
+/* Overlay */
+.overlay{position:fixed;inset:0;z-index:60;background:rgba(8,10,14,.88);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px}
+.overlay.hidden{display:none}
+.obox{width:100%;max-width:380px;background:var(--card);border:1px solid rgba(212,175,55,.3);border-radius:20px;padding:20px}
+.obox h2{margin:0 0 14px;font-size:16px}
+.step{display:flex;align-items:center;gap:10px;padding:8px 0;color:var(--dim);font-size:13.5px}
+.step i{width:20px;height:20px;border-radius:50%;border:2px solid var(--line2);flex:0 0 auto;display:grid;place-items:center;font-style:normal;font-size:11px}
+.step.run{color:var(--text)} .step.run i{border-color:var(--gold);border-top-color:transparent;animation:spin .8s linear infinite}
+.step.ok{color:var(--text)} .step.ok i{border-color:var(--green);background:var(--green);color:#06140d}
+.step.fail{color:#ff8494} .step.fail i{border-color:var(--red);background:var(--red);color:#fff}
+@keyframes spin{to{transform:rotate(360deg)}}
+.oerr{font-size:12.5px;color:#ff8494;background:var(--redbg);border-radius:10px;padding:10px;margin-top:10px;word-break:break-word}
+
+/* Toast */
+#toasts{position:fixed;left:0;right:0;top:calc(64px + var(--safe-t));z-index:70;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;padding:0 14px}
+.toast{max-width:520px;width:100%;background:var(--card2);border:1px solid var(--line2);border-left:4px solid var(--gold);
+  border-radius:12px;padding:11px 13px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.4);animation:up .2s ease}
+.toast.ok{border-left-color:var(--green)} .toast.err{border-left-color:var(--red)}
+
+.help{font-size:12.5px;color:var(--muted);line-height:1.7}
+.help ol{padding-left:18px;margin:6px 0}
+.help code{background:var(--bg2);border:1px solid var(--line);padding:1px 5px;border-radius:5px;color:var(--gold2);font-size:11.5px}
+.warn{background:var(--goldbg);border:1px solid rgba(212,175,55,.3);color:#f0d98a;border-radius:12px;padding:10px 12px;font-size:12.5px;margin-bottom:12px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:12px}
+.seg button{background:transparent;padding:8px;border-radius:9px;font-weight:600;font-size:12.5px;color:var(--muted)}
+.seg button.active{background:var(--card2);color:var(--gold2);border:1px solid var(--line2)}
+.lockmask{position:relative}
+.lockmask.off:after{content:attr(data-msg);position:absolute;inset:0;background:rgba(10,12,17,.72);border-radius:var(--radius);
+  display:grid;place-items:center;color:var(--muted);font-size:13px;text-align:center;padding:20px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <div class="logo">C</div>
+    <div style="min-width:0">
+      <div class="title">Chivet-kh MT5</div>
+      <div class="sub km" id="accLabel">មិនទាន់ភ្ជាប់គណនី</div>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center">
+    <a class="mt5btn" id="openMt5" href="#" title="បើក App MetaTrader 5">MT5 ↗</a>
+    <div class="status"><span class="dot" id="dot"></span><span id="statusText">Offline</span></div>
+  </div>
+</header>
+
+<main>
+  <!-- ============ TRADE ============ -->
+  <section class="view active" id="view-trade">
+    <div class="card gold">
+      <div class="hero">
+        <div>
+          <div class="k km">Equity</div>
+          <div class="big num" id="eq">—</div>
+        </div>
+        <div style="text-align:right">
+          <div class="k km">Floating P/L</div>
+          <div class="num" style="font-size:18px;font-weight:800" id="fpl">—</div>
+        </div>
+      </div>
+      <div class="grid3">
+        <div class="stat"><div class="k">Balance</div><div class="v num" id="bal">—</div></div>
+        <div class="stat"><div class="k">Free Margin</div><div class="v num" id="fm">—</div></div>
+        <div class="stat"><div class="k">Margin Level</div><div class="v num" id="ml">—</div></div>
+      </div>
+    </div>
+
+    <div class="chips" id="symChips"></div>
+
+    <div class="card lockmask" id="tradeCard" data-msg="ភ្ជាប់គណនីនៅផ្ទាំង ⚙️ Settings ជាមុនសិន">
+      <h3><span id="symTitle">XAUUSD</span><span class="pill num" id="symInfo">—</span></h3>
+      <div class="price row">
+        <div class="px" id="bidBox"><div class="k">SELL · BID</div><div class="v num" id="bid">—</div></div>
+        <div class="spread num">Spread<b id="spr">—</b></div>
+        <div class="px" id="askBox"><div class="k">BUY · ASK</div><div class="v num" id="ask">—</div></div>
+      </div>
+
+      <div class="row">
+        <label class="lbl">Lot (Volume)</label>
+        <div class="stepper">
+          <button id="lotMinus">−</button>
+          <input class="field num" id="lot" inputmode="decimal" value="0.01">
+          <button id="lotPlus">+</button>
+        </div>
+        <div class="chips" style="margin:8px 0 0" id="lotChips"></div>
+      </div>
+
+      <div class="row">
+        <label class="lbl km">របៀបកំណត់ SL / TP</label>
+        <select class="field km" id="slMode">
+          <option value="ABSOLUTE_PRICE">តម្លៃពិត (Price) — ឧ. 2650.50</option>
+          <option value="RELATIVE_PRICE">ចម្ងាយតម្លៃ (Δ Price) — ឧ. 5.0</option>
+          <option value="RELATIVE_POINTS">Points — ឧ. 500</option>
+          <option value="RELATIVE_PIPS">Pips — ឧ. 50</option>
+          <option value="RELATIVE_CURRENCY">ប្រាក់ ($) — ឧ. SL ខាត 10$</option>
+        </select>
+      </div>
+      <div class="grid2 row">
+        <div><label class="lbl">Stop Loss</label><input class="field num" id="sl" inputmode="decimal" placeholder="ទទេ = គ្មាន"></div>
+        <div><label class="lbl">Take Profit</label><input class="field num" id="tp" inputmode="decimal" placeholder="ទទេ = គ្មាន"></div>
+      </div>
+      <div class="hint km" id="sltpHint"></div>
+
+      <div class="tradebtns">
+        <button class="tbtn sell" id="sellBtn" disabled>SELL<small class="num" id="sellPx">—</small></button>
+        <button class="tbtn buy" id="buyBtn" disabled>BUY<small class="num" id="buyPx">—</small></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ POSITIONS ============ -->
+  <section class="view" id="view-pos">
+    <div class="card gold">
+      <div class="hero" style="margin-bottom:10px">
+        <div><div class="k km">Positions បើក</div><div class="big num" id="posCount">0</div></div>
+        <div style="text-align:right"><div class="k">Total P/L</div><div class="num" style="font-size:20px;font-weight:800" id="posPL">0.00</div></div>
+      </div>
+      <div class="btnrow">
+        <button class="btn sm red" id="closeAll">បិទទាំងអស់</button>
+        <button class="btn sm green" id="closeWin">បិទតែចំណេញ</button>
+        <button class="btn sm" id="closeLoss">បិទតែខាត</button>
+      </div>
+    </div>
+    <div class="plist" id="posList"><div class="empty km">មិនមាន Position បើកទេ</div></div>
+
+    <h3 style="margin:18px 4px 10px;font-size:13px;color:var(--muted)" class="km">Pending Orders</h3>
+    <div class="plist" id="ordList"><div class="empty km">មិនមាន Pending Order ទេ</div></div>
+  </section>
+
+  <!-- ============ HISTORY ============ -->
+  <section class="view" id="view-hist">
+    <div class="seg" id="histSeg">
+      <button data-d="1" class="active km">ថ្ងៃនេះ</button>
+      <button data-d="7" class="km">7 ថ្ងៃ</button>
+      <button data-d="30" class="km">30 ថ្ងៃ</button>
+    </div>
+    <div class="card gold">
+      <div class="grid3">
+        <div class="stat"><div class="k">Net P/L</div><div class="v num" id="hNet">—</div></div>
+        <div class="stat"><div class="k">Trades</div><div class="v num" id="hCount">—</div></div>
+        <div class="stat"><div class="k">Win Rate</div><div class="v num" id="hWin">—</div></div>
+      </div>
+    </div>
+    <div class="plist" id="histList"><div class="empty km">ចុច Refresh ដើម្បីមើលប្រវត្តិ</div></div>
+    <button class="btn block" style="margin-top:12px" id="histRefresh">⟳ Refresh</button>
+  </section>
+
+  <!-- ============ SETTINGS ============ -->
+  <section class="view" id="view-set">
+    <div class="warn km">⚠️ កុំដាក់ Token ក្នុង code មុននឹង push ឡើង GitHub។ Token រក្សាទុកតែក្នុងទូរស័ព្ទនេះប៉ុណ្ណោះ។ សាកល្បងលើ Demo account មុន។</div>
+
+    <div class="card">
+      <h3>MetaApi Connection</h3>
+      <div class="row">
+        <label class="lbl">MetaApi Token</label>
+        <div class="pwrap">
+          <input class="field" id="token" type="password" autocomplete="off" placeholder="eyJhbGciOi...">
+          <button class="eye" id="eyeBtn">បង្ហាញ</button>
+        </div>
+      </div>
+      <div class="row">
+        <label class="lbl">Account ID (MetaApi)</label>
+        <input class="field" id="accId" autocomplete="off" placeholder="ឧ. 1a2b3c4d-....">
+        <div class="btnrow" style="margin-top:8px">
+          <button class="btn sm" id="loadAccs">📋 ទាញបញ្ជីគណនី</button>
+        </div>
+        <div id="accPick" style="margin-top:8px"></div>
+      </div>
+      <div class="toggle">
+        <div><div class="t km">ចងចាំ Token</div><div class="d km">បិទ = ត្រូវបញ្ចូលម្តងទៀតពេលបើក App</div></div>
+        <label class="sw"><input type="checkbox" id="remember" checked><span></span></label>
+      </div>
+      <div class="grid2" style="margin-top:10px">
+        <button class="btn gold block" id="connectBtn">🔌 ភ្ជាប់</button>
+        <button class="btn red block" id="disconnectBtn" disabled>ផ្តាច់</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Symbols</h3>
+      <label class="lbl km">Symbol ដែលចង់បង្ហាញ (បំបែកដោយក្បៀស)</label>
+      <input class="field" id="symbols" autocapitalize="characters" value="XAUUSD,EURUSD,BTCUSD">
+      <div class="hint km">Broker ខ្លះប្រើ suffix ដូចជា <b>XAUUSDm</b>, <b>XAUUSD.r</b> — ស្វែងរកខាងក្រោមពេលភ្ជាប់រួច</div>
+      <div class="grid2" style="margin-top:8px;grid-template-columns:1fr auto">
+        <input class="field" id="symSearch" placeholder="ស្វែងរក ឧ. XAU" autocapitalize="characters">
+        <button class="btn" id="symSearchBtn">🔍</button>
+      </div>
+      <div class="chips" style="flex-wrap:wrap;margin-top:8px" id="symResults"></div>
+    </div>
+
+    <div class="card">
+      <h3>Options</h3>
+      <div class="toggle">
+        <div><div class="t km">បញ្ជាក់មុនបើក/បិទ Order</div><div class="d km">ការពារចុចខុស (ណែនាំឱ្យបើក)</div></div>
+        <label class="sw"><input type="checkbox" id="confirmT" checked><span></span></label>
+      </div>
+      <div class="toggle">
+        <div><div class="t km">Undeploy ពេលផ្តាច់</div><div class="d km">សន្សំម៉ោងប្រើ MetaApi (ភ្ជាប់លើកក្រោយយឺតបន្តិច)</div></div>
+        <label class="sw"><input type="checkbox" id="undeploy"><span></span></label>
+      </div>
+      <div class="grid2" style="margin-top:10px">
+        <div><label class="lbl km">Update តម្លៃ</label>
+          <select class="field" id="priceMs"><option value="700">0.7s</option><option value="1000" selected>1s</option><option value="2000">2s</option><option value="5000">5s</option></select></div>
+        <div><label class="lbl km">Update គណនី</label>
+          <select class="field" id="dataMs"><option value="2000">2s</option><option value="3000" selected>3s</option><option value="5000">5s</option><option value="10000">10s</option></select></div>
+      </div>
+    </div>
+
+    <div class="card help km">
+      <h3>របៀបយក Token &amp; Account ID</h3>
+      <ol>
+        <li>ចុះឈ្មោះនៅ <code>app.metaapi.cloud</code></li>
+        <li>ចូល <b>Accounts → Add account</b> → ដាក់ MT5 login, password, server (ឧ. <code>Exness-MT5Trial</code>)</li>
+        <li>Copy <b>Account ID</b> មកដាក់ខាងលើ</li>
+        <li>ចូល <b>API access</b> → Generate token → copy មកដាក់ខាងលើ</li>
+        <li>ចុច <b>🔌 ភ្ជាប់</b> (លើកដំបូងអាចចំណាយ 1–3 នាទី)</li>
+      </ol>
+      ប្រើ <b>investor password</b> បើចង់មើលតែប៉ុណ្ណោះ (មិនអាច trade)។
+    </div>
+
+    <button class="btn ghost block km" id="clearData" style="color:var(--dim)">🗑 លុបទិន្នន័យទាំងអស់ពីទូរស័ព្ទនេះ</button>
+  </section>
+</main>
+
+<nav class="tabs">
+  <button class="tab active" data-v="trade">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>Trade</button>
+  <button class="tab" data-v="pos">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h10M7 13h10M7 17h6"/></svg>Positions<span class="badge" id="posBadge" style="display:none">0</span></button>
+  <button class="tab" data-v="hist">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>History</button>
+  <button class="tab" data-v="set">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>Settings</button>
+</nav>
+
+<div class="modal hidden" id="modal">
+  <div class="sheet">
+    <h2 id="mTitle" class="km"></h2>
+    <div class="body km" id="mBody"></div>
+    <div class="foot">
+      <button class="btn" id="mCancel">បោះបង់</button>
+      <button class="btn gold" id="mOk">យល់ព្រម</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="overlay">
+  <div class="obox km">
+    <h2>🔌 កំពុងភ្ជាប់ MT5...</h2>
+    <div id="steps"></div>
+    <div id="oerr"></div>
+    <button class="btn block" id="oClose" style="margin-top:14px;display:none">បិទ</button>
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------------- Storage ---------------- */
+const LS_KEY = 'chivet_mt5_cfg_v1';
+const TOKEN_KEY = 'chivet_mt5_token_v1';
+const DEFAULTS = {
+  accountId:'', remember:true, symbols:['XAUUSD','EURUSD','BTCUSD'], symbol:'XAUUSD',
+  confirm:true, undeploy:false, priceMs:1000, dataMs:3000, lot:0.01, slMode:'ABSOLUTE_PRICE'
+};
+function safeGet(store,k){ try{ return store.getItem(k); }catch(e){ return null; } }
+function safeSet(store,k,v){ try{ store.setItem(k,v); }catch(e){} }
+function safeDel(store,k){ try{ store.removeItem(k); }catch(e){} }
+function loadCfg(){
+  let c = {};
+  try{ c = JSON.parse(safeGet(localStorage,LS_KEY) || '{}') || {}; }catch(e){ c = {}; }
+  return Object.assign({}, DEFAULTS, c);
+}
+function saveCfg(){ safeSet(localStorage, LS_KEY, JSON.stringify(cfg)); }
+function loadToken(){ return safeGet(localStorage,TOKEN_KEY) || safeGet(sessionStorage,TOKEN_KEY) || ''; }
+function saveToken(t){
+  safeDel(localStorage,TOKEN_KEY); safeDel(sessionStorage,TOKEN_KEY);
+  if(!t) return;
+  safeSet(cfg.remember ? localStorage : sessionStorage, TOKEN_KEY, t);
+}
+
+let cfg = loadCfg();
+
+/* ---------------- State ---------------- */
+const S = {
+  api:null, account:null, conn:null, connected:false, connecting:false, reconnecting:false,
+  specs:{}, price:null, lastBid:null, lastAsk:null, info:null, positions:[], orders:[],
+  loops:[], errCount:0, histDays:1, busy:false
+};
+
+/* ---------------- Helpers ---------------- */
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function money(n){ if(n==null||isNaN(n)) return '—'; return Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function signed(n){ if(n==null||isNaN(n)) return '—'; return (n>0?'+':'') + money(n); }
+function pnlClass(n){ return n>0?'pos':(n<0?'neg':''); }
+function decimalsOf(step){ const s=String(step); if(s.includes('e-')) return parseInt(s.split('e-')[1],10); const i=s.indexOf('.'); return i<0?0:s.length-i-1; }
+function spec(){ return S.specs[cfg.symbol] || null; }
+function digits(){ const sp=spec(); return sp && sp.digits!=null ? sp.digits : (S.price ? guessDigits(S.price.bid) : 2); }
+function guessDigits(p){ const s=String(p); const i=s.indexOf('.'); return i<0?0:Math.min(s.length-i-1,5); }
+function fp(p, d){ if(p==null||isNaN(p)) return '—'; return Number(p).toFixed(d==null?digits():d); }
+function cur(){ return S.info && S.info.currency ? S.info.currency : ''; }
+function shortType(t){ return String(t||'').replace('POSITION_TYPE_','').replace('ORDER_TYPE_','').replace('DEAL_TYPE_','').replace(/_/g,' '); }
+function errMsg(e){
+  if(!e) return 'Unknown error';
+  const parts = [];
+  if(e.stringCode) parts.push(e.stringCode);
+  if(e.message) parts.push(e.message);
+  if(!parts.length) parts.push(String(e));
+  return parts.join(' — ');
+}
+
+/* ---------------- UI: toast, modal, status ---------------- */
+function toast(msg, type){
+  const el = document.createElement('div');
+  el.className = 'toast km ' + (type||'');
+  el.textContent = msg;
+  $('toasts').appendChild(el);
+  setTimeout(()=>{ el.style.transition='opacity .3s'; el.style.opacity='0'; setTimeout(()=>el.remove(),320); }, type==='err'?5500:3000);
+}
+function vibrate(ms){ try{ navigator.vibrate && navigator.vibrate(ms); }catch(e){} }
+
+let modalResolve = null;
+function modal(title, html, okText, okClass){
+  $('mTitle').textContent = title;
+  $('mBody').innerHTML = html;
+  const ok = $('mOk');
+  ok.textContent = okText || 'យល់ព្រម';
+  ok.className = 'btn ' + (okClass || 'gold');
+  $('modal').classList.remove('hidden');
+  return new Promise(res => { modalResolve = res; });
+}
+function closeModal(v){ $('modal').classList.add('hidden'); if(modalResolve){ const r=modalResolve; modalResolve=null; r(v); } }
+$('mOk').onclick = () => closeModal(true);
+$('mCancel').onclick = () => closeModal(false);
+$('modal').addEventListener('click', e => { if(e.target.id==='modal') closeModal(false); });
+async function confirmIf(title, html, okText, okClass){
+  if(!cfg.confirm) return true;
+  return modal(title, html, okText, okClass);
+}
+
+function setStatus(kind, text){
+  const d = $('dot'); d.className = 'dot ' + (kind||'');
+  $('statusText').textContent = text;
+}
+function setLocked(locked){
+  $('tradeCard').classList.toggle('off', locked);
+  $('buyBtn').disabled = locked; $('sellBtn').disabled = locked;
+  $('connectBtn').disabled = !locked && S.connected;
+  $('disconnectBtn').disabled = !S.connected;
+}
+
+/* steps overlay */
+const STEPS = [
+  ['sdk','ផ្ទុក MetaApi SDK'],
+  ['acc','រកគណនី'],
+  ['deploy','Deploy គណនីលើ Cloud'],
+  ['broker','ភ្ជាប់ទៅ Broker'],
+  ['sync','Synchronize ទិន្នន័យ'],
+];
+function showSteps(){
+  $('steps').innerHTML = STEPS.map(s=>`<div class="step" id="st-${s[0]}"><i></i><span>${s[1]}</span></div>`).join('');
+  $('oerr').innerHTML=''; $('oClose').style.display='none';
+  $('overlay').classList.remove('hidden');
+}
+function step(id, st, extra){
+  const el = $('st-'+id); if(!el) return;
+  el.className = 'step ' + st;
+  el.querySelector('i').textContent = st==='ok'?'✓':(st==='fail'?'!':'');
+  if(extra) el.querySelector('span').textContent = extra;
+}
+function hideSteps(){ $('overlay').classList.add('hidden'); }
+$('oClose').onclick = hideSteps;
+
+/* ---------------- SDK loader ---------------- */
+function loadScript(src){
+  return new Promise((res, rej) => {
+    const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('Load failed: '+src));
+    document.head.appendChild(s);
+  });
+}
+async function ensureSdk(){
+  for(let i=0;i<30 && !window.MetaApi;i++) await sleep(100);
+  if(window.MetaApi) return;
+  await loadScript('https://cdn.jsdelivr.net/npm/metaapi.cloud-sdk@29.3.4/dists/umd/index.js');
+  if(!window.MetaApi) throw new Error('មិនអាចផ្ទុក MetaApi SDK បាន (ពិនិត្យ Internet)');
+}
+function MetaApiCtor(){ return window.MetaApi && (window.MetaApi.default || window.MetaApi); }
+
+/* ---------------- Connect / Disconnect ---------------- */
+async function connect(){
+  if(S.connecting) return;
+  readSettingsForm();
+  const token = $('token').value.trim();
+  if(!token){ toast('សូមបញ្ចូល MetaApi Token','err'); return; }
+  if(!cfg.accountId){ toast('សូមបញ្ចូល Account ID','err'); return; }
+  saveToken(token); saveCfg();
+  S.connecting = true; setStatus('wait','Connecting');
+  showSteps();
+  let cur = 'sdk';
+  try{
+    step('sdk','run'); await ensureSdk(); step('sdk','ok');
+    cur='acc'; step('acc','run');
+    const Api = MetaApiCtor();
+    if(S.api){ try{ S.api.close && S.api.close(); }catch(e){} }
+    S.api = new Api(token);
+    S.account = await S.api.metatraderAccountApi.getAccount(cfg.accountId);
+    step('acc','ok', 'គណនី: ' + (S.account.name || '') + ' · ' + (S.account.login || '') + ' @ ' + (S.account.server || ''));
+
+    cur='deploy'; step('deploy','run');
+    const st = S.account.state;
+    if(st !== 'DEPLOYED' && st !== 'DEPLOYING'){ await S.account.deploy(); }
+    await S.account.waitDeployed(300, 1500);
+    step('deploy','ok');
+
+    cur='broker'; step('broker','run');
+    await S.account.waitConnected(300, 1500);
+    step('broker','ok');
+
+    cur='sync'; step('sync','run');
+    S.conn = S.account.getRPCConnection();
+    await S.conn.connect();
+    await S.conn.waitSynchronized(300);
+    step('sync','ok');
+
+    S.connected = true; S.errCount = 0;
+    $('accLabel').textContent = (S.account.name || 'MT5') + ' · ' + (S.account.login || '') + ' · ' + (S.account.server || '');
+    setStatus('on','Live');
+    setLocked(false);
+    await sleep(350); hideSteps();
+    toast('✅ ភ្ជាប់ជោគជ័យ','ok'); vibrate(30);
+    await loadSpec(cfg.symbol);
+    startLoops();
+    switchView('trade');
+  }catch(e){
+    console.error(e);
+    step(cur,'fail');
+    $('oerr').innerHTML = '<div class="oerr">' + esc(errMsg(e)) + '</div>';
+    $('oClose').style.display='block';
+    setStatus('err','Error'); S.connected=false; setLocked(true);
+  }finally{
+    S.connecting = false;
+  }
+}
+
+async function disconnect(){
+  stopLoops();
+  S.connected = false; setLocked(true);
+  setStatus('wait','Closing');
+  try{ if(S.conn) await S.conn.close(); }catch(e){}
+  if(cfg.undeploy && S.account){
+    try{ await S.account.undeploy(); toast('Undeployed គណនីរួច'); }catch(e){ toast('Undeploy មិនបាន: '+errMsg(e),'err'); }
+  }
+  try{ S.api && S.api.close && S.api.close(); }catch(e){}
+  S.conn=null; S.account=null; S.api=null; S.price=null; S.info=null; S.positions=[]; S.orders=[];
+  setStatus('','Offline');
+  $('accLabel').textContent = 'មិនទាន់ភ្ជាប់គណនី';
+  renderAccount(); renderPositions(); renderPrice();
+}
+
+async function reconnect(){
+  if(S.reconnecting || !S.account) return;
+  S.reconnecting = true; setStatus('wait','Reconnecting');
+  try{
+    try{ S.conn && await S.conn.close(); }catch(e){}
+    await S.account.reload();
+    if(S.account.state !== 'DEPLOYED' && S.account.state !== 'DEPLOYING') await S.account.deploy();
+    await S.account.waitConnected(180, 2000);
+    S.conn = S.account.getRPCConnection();
+    await S.conn.connect();
+    await S.conn.waitSynchronized(180);
+    S.errCount = 0; setStatus('on','Live'); toast('ភ្ជាប់ឡើងវិញបានហើយ','ok');
+  }catch(e){
+    setStatus('err','Offline'); toast('ភ្ជាប់ឡើងវិញមិនបាន: '+errMsg(e),'err');
+  }finally{ S.reconnecting = false; }
+}
+
+/* ---------------- Polling loops ---------------- */
+function loop(fn, getMs){
+  let stopped = false;
+  (async () => {
+    while(!stopped){
+      if(S.connected && !S.reconnecting && !document.hidden){
+        try{ await fn(); S.errCount = 0; if($('dot').classList.contains('err')) setStatus('on','Live'); }
+        catch(e){
+          S.errCount++;
+          console.warn('poll error', e);
+          if(S.errCount === 3) setStatus('err','Unstable');
+          if(S.errCount >= 6){ S.errCount = 0; await reconnect(); }
+        }
+      }
+      await sleep(getMs());
+    }
+  })();
+  return () => { stopped = true; };
+}
+function startLoops(){
+  stopLoops();
+  S.loops.push(loop(pollPrice, () => cfg.priceMs));
+  S.loops.push(loop(pollAccount, () => cfg.dataMs));
+}
+function stopLoops(){ S.loops.forEach(f=>f()); S.loops = []; }
+document.addEventListener('visibilitychange', () => {
+  if(!document.hidden && S.connected){ pollPrice().catch(()=>{}); pollAccount().catch(()=>{}); }
+});
+
+async function pollPrice(){
+  const sym = cfg.symbol;
+  const p = await S.conn.getSymbolPrice(sym, true);
+  if(sym !== cfg.symbol) return;
+  S.price = p; renderPrice();
+}
+async function pollAccount(){
+  const [info, positions, orders] = await Promise.all([
+    S.conn.getAccountInformation(), S.conn.getPositions(), S.conn.getOrders()
+  ]);
+  S.info = info; S.positions = positions || []; S.orders = orders || [];
+  renderAccount(); renderPositions();
+}
+async function loadSpec(sym){
+  if(!S.conn || S.specs[sym]) { renderSymbolInfo(); return; }
+  try{
+    S.specs[sym] = await S.conn.getSymbolSpecification(sym);
+  }catch(e){
+    toast('រក Symbol "'+sym+'" មិនឃើញ — ពិនិត្យ suffix (ឧ. XAUUSDm) នៅ Settings','err');
+  }
+  renderSymbolInfo(); normLotInput();
+}
+
+/* ---------------- Render ---------------- */
+function renderAccount(){
+  const i = S.info;
+  const c = i ? ' ' + (i.currency||'') : '';
+  $('eq').textContent = i ? money(i.equity) + c : '—';
+  $('bal').textContent = i ? money(i.balance) : '—';
+  $('fm').textContent = i ? money(i.freeMargin) : '—';
+  $('ml').textContent = i && i.marginLevel ? Number(i.marginLevel).toFixed(0) + '%' : (i ? '—' : '—');
+  const fpl = i ? (i.equity - i.balance) : null;
+  const el = $('fpl'); el.textContent = i ? signed(fpl) : '—'; el.className = 'num ' + pnlClass(fpl);
+  el.style.fontSize='18px'; el.style.fontWeight='800';
+}
+function renderSymbolChips(){
+  $('symChips').innerHTML = cfg.symbols.map(s => `<button class="chip ${s===cfg.symbol?'active':''}" data-s="${esc(s)}">${esc(s)}</button>`).join('');
+  $('symTitle').textContent = cfg.symbol;
+}
+function renderSymbolInfo(){
+  const sp = spec();
+  $('symInfo').textContent = sp ? `min ${sp.minVolume} · step ${sp.volumeStep} · ${sp.digits}d` : '—';
+}
+function renderPrice(){
+  const p = S.price;
+  const d = digits();
+  if(!p){ ['bid','ask','spr','buyPx','sellPx'].forEach(id=>$(id).textContent='—'); updateHint(); return; }
+  flash('bidBox', p.bid, S.lastBid); flash('askBox', p.ask, S.lastAsk);
+  S.lastBid = p.bid; S.lastAsk = p.ask;
+  $('bid').textContent = fp(p.bid, d); $('ask').textContent = fp(p.ask, d);
+  $('sellPx').textContent = fp(p.bid, d); $('buyPx').textContent = fp(p.ask, d);
+  const pt = Math.pow(10, -d);
+  $('spr').textContent = Math.round((p.ask - p.bid) / pt);
+  updateHint();
+}
+function flash(id, v, last){
+  const el = $(id); if(last==null || v===last) return;
+  el.classList.remove('up','down'); void el.offsetWidth;
+  el.classList.add(v>last?'up':'down');
+  clearTimeout(el._t); el._t = setTimeout(()=>el.classList.remove('up','down'), 450);
+}
+function posCardHtml(p){
+  const isBuy = p.type === 'POSITION_TYPE_BUY';
+  const d = (S.specs[p.symbol] && S.specs[p.symbol].digits!=null) ? S.specs[p.symbol].digits : guessDigits(p.openPrice);
+  const pl = (p.profit||0) + (p.swap||0) + (p.commission||0);
+  return `<div class="pcard">
+    <div class="h"><div><b>${esc(p.symbol)}</b><span class="tag ${isBuy?'buy':'sell'}">${isBuy?'BUY':'SELL'} ${p.volume}</span></div>
+      <div class="num ${pnlClass(pl)}" style="font-weight:800;font-size:16px">${signed(pl)}</div></div>
+    <div class="meta num">
+      <div>Open<b>${fp(p.openPrice,d)}</b></div>
+      <div>Now<b>${fp(p.currentPrice,d)}</b></div>
+      <div>#<b>${esc(p.id)}</b></div>
+      <div>SL<b class="neg">${p.stopLoss?fp(p.stopLoss,d):'—'}</b></div>
+      <div>TP<b class="pos">${p.takeProfit?fp(p.takeProfit,d):'—'}</b></div>
+      <div>Swap<b>${money(p.swap||0)}</b></div>
+    </div>
+    <div class="acts">
+      <button class="btn sm" data-act="edit" data-id="${esc(p.id)}">✏️ SL/TP</button>
+      <button class="btn sm" data-act="half" data-id="${esc(p.id)}">½ បិទ</button>
+      <button class="btn sm red" data-act="close" data-id="${esc(p.id)}">✕ បិទ</button>
+    </div></div>`;
+}
+function ordCardHtml(o){
+  const d = (S.specs[o.symbol] && S.specs[o.symbol].digits!=null) ? S.specs[o.symbol].digits : guessDigits(o.openPrice);
+  return `<div class="pcard">
+    <div class="h"><div><b>${esc(o.symbol)}</b><span class="tag pend">${esc(shortType(o.type))} ${o.currentVolume ?? o.volume}</span></div>
+      <button class="btn sm red" data-act="cancel" data-id="${esc(o.id)}">Cancel</button></div>
+    <div class="meta num" style="margin:0">
+      <div>Price<b>${fp(o.openPrice,d)}</b></div>
+      <div>SL<b class="neg">${o.stopLoss?fp(o.stopLoss,d):'—'}</b></div>
+      <div>TP<b class="pos">${o.takeProfit?fp(o.takeProfit,d):'—'}</b></div>
+    </div></div>`;
+}
+let lastPosHtml='', lastOrdHtml='';
+function renderPositions(){
+  const ps = S.positions || [];
+  const total = ps.reduce((a,p)=>a+(p.profit||0)+(p.swap||0)+(p.commission||0),0);
+  $('posCount').textContent = ps.length;
+  const t = $('posPL'); t.textContent = signed(total); t.className = 'num ' + pnlClass(total);
+  t.style.fontSize='20px'; t.style.fontWeight='800';
+  const b = $('posBadge'); b.style.display = ps.length ? 'inline-block' : 'none'; b.textContent = ps.length;
+  const ph = ps.length ? ps.slice().sort((a,b)=>new Date(b.time)-new Date(a.time)).map(posCardHtml).join('') : '<div class="empty km">មិនមាន Position បើកទេ</div>';
+  if(ph !== lastPosHtml){ $('posList').innerHTML = ph; lastPosHtml = ph; }
+  const os = S.orders || [];
+  const oh = os.length ? os.map(ordCardHtml).join('') : '<div class="empty km">មិនមាន Pending Order ទេ</div>';
+  if(oh !== lastOrdHtml){ $('ordList').innerHTML = oh; lastOrdHtml = oh; }
+}
+
+/* ---------------- Lot / SL / TP ---------------- */
+function volStep(){ const sp=spec(); return sp && sp.volumeStep ? sp.volumeStep : 0.01; }
+function normVol(v){
+  const sp = spec(); const step = volStep();
+  const min = sp && sp.minVolume ? sp.minVolume : step;
+  const max = sp && sp.maxVolume ? sp.maxVolume : 1000;
+  let n = Math.round((parseFloat(v)||0) / step) * step;
+  n = Math.min(max, Math.max(min, n));
+  return parseFloat(n.toFixed(decimalsOf(step)));
+}
+function normLotInput(){ const v = normVol($('lot').value); $('lot').value = v; cfg.lot = v; saveCfg(); }
+function renderLotChips(){
+  const lots = [0.01,0.02,0.05,0.1,0.2,0.5,1];
+  $('lotChips').innerHTML = lots.map(l=>`<button class="chip sm" data-l="${l}">${l}</button>`).join('');
+}
+function stopVal(id){
+  const raw = $(id).value.trim().replace(',', '.');
+  if(!raw) return undefined;
+  const v = parseFloat(raw);
+  if(isNaN(v) || v<=0) return undefined;
+  if(cfg.slMode === 'ABSOLUTE_PRICE') return v;
+  return { value: v, units: cfg.slMode };
+}
+function stopText(id){
+  const raw = $(id).value.trim(); if(!raw) return 'គ្មាន';
+  const u = {ABSOLUTE_PRICE:'', RELATIVE_PRICE:' (Δ price)', RELATIVE_POINTS:' points', RELATIVE_PIPS:' pips', RELATIVE_CURRENCY:' '+(cur()||'$')}[cfg.slMode];
+  return raw + u;
+}
+function previewPrices(side){
+  const p = S.price; if(!p) return null;
+  const sl = parseFloat($('sl').value), tp = parseFloat($('tp').value);
+  const entry = side==='BUY' ? p.ask : p.bid, dir = side==='BUY' ? 1 : -1;
+  const d = digits(), pt = Math.pow(10,-d);
+  let mul = null;
+  if(cfg.slMode==='RELATIVE_PRICE') mul = 1;
+  else if(cfg.slMode==='RELATIVE_POINTS') mul = pt;
+  else if(cfg.slMode==='RELATIVE_PIPS') mul = pt*10;
+  if(mul==null) return null;
+  return {
+    sl: isNaN(sl) ? null : entry - dir*sl*mul,
+    tp: isNaN(tp) ? null : entry + dir*tp*mul
+  };
+}
+function updateHint(){
+  const h = $('sltpHint');
+  if(cfg.slMode==='ABSOLUTE_PRICE'){
+    const p=S.price, sl=parseFloat($('sl').value), tp=parseFloat($('tp').value);
+    let w='';
+    if(p && !isNaN(sl) && !isNaN(tp)){
+      if(sl<p.bid && tp>p.ask) w='✔ សមស្រប BUY';
+      else if(sl>p.ask && tp<p.bid) w='✔ សមស្រប SELL';
+      else w='⚠ ពិនិត្យ SL/TP ម្តងទៀត';
+    }
+    h.textContent = w; return;
+  }
+  if(cfg.slMode==='RELATIVE_CURRENCY'){
+    h.textContent = 'SL = ប្រាក់ខាតអតិបរមា · TP = ប្រាក់ចំណេញគោលដៅ (' + (cur()||'account currency') + ')'; return;
+  }
+  const b = previewPrices('BUY'), s = previewPrices('SELL');
+  if(!b){ h.textContent=''; return; }
+  const f = v => v==null ? '—' : fp(v);
+  h.textContent = `BUY ≈ SL ${f(b.sl)} / TP ${f(b.tp)}  ·  SELL ≈ SL ${f(s.sl)} / TP ${f(s.tp)}`;
+}
+
+/* ---------------- Trading ---------------- */
+async function placeOrder(side){
+  if(!S.connected || S.busy) return;
+  normLotInput();
+  const sym = cfg.symbol, vol = cfg.lot;
+  const sl = stopVal('sl'), tp = stopVal('tp');
+  const p = S.price;
+  const pxt = p ? fp(side==='BUY'?p.ask:p.bid) : '—';
+  const ok = await confirmIf(
+    (side==='BUY'?'🟢 BUY ':'🔴 SELL ') + sym,
+    `<div class="kv"><span>Symbol</span><b>${esc(sym)}</b></div>
+     <div class="kv"><span>Lot</span><b class="num">${vol}</b></div>
+     <div class="kv"><span>តម្លៃប្រហែល</span><b class="num">${pxt}</b></div>
+     <div class="kv"><span>Stop Loss</span><b class="num neg">${esc(stopText('sl'))}</b></div>
+     <div class="kv"><span>Take Profit</span><b class="num pos">${esc(stopText('tp'))}</b></div>`,
+    side==='BUY'?'BUY ឥឡូវ':'SELL ឥឡូវ', side==='BUY'?'green':'red');
+  if(!ok) return;
+  S.busy = true; $('buyBtn').disabled = $('sellBtn').disabled = true;
+  try{
+    const fn = side==='BUY' ? 'createMarketBuyOrder' : 'createMarketSellOrder';
+    const res = await S.conn[fn](sym, vol, sl, tp, { comment:'ChivetMT5' });
+    vibrate([20,40,20]);
+    toast(`✅ ${side} ${vol} ${sym} ជោគជ័យ` + (res && res.positionId ? ` #${res.positionId}` : ''), 'ok');
+    pollAccount().catch(()=>{});
+  }catch(e){
+    vibrate(200);
+    toast('❌ Order បរាជ័យ: ' + errMsg(e), 'err');
+  }finally{
+    S.busy = false; $('buyBtn').disabled = $('sellBtn').disabled = !S.connected;
+  }
+}
+
+function findPos(id){ return (S.positions||[]).find(p => String(p.id) === String(id)); }
+
+async function closePos(id){
+  const p = findPos(id); if(!p) return;
+  const pl = (p.profit||0)+(p.swap||0)+(p.commission||0);
+  const ok = await confirmIf('បិទ Position #' + p.id,
+    `<div class="kv"><span>${esc(p.symbol)}</span><b>${shortType(p.type)} ${p.volume}</b></div>
+     <div class="kv"><span>P/L</span><b class="num ${pnlClass(pl)}">${signed(pl)}</b></div>`, 'បិទ', 'red');
+  if(!ok) return;
+  try{ await S.conn.closePosition(String(p.id)); toast('✅ បិទ #' + p.id + ' រួច', 'ok'); vibrate(30); }
+  catch(e){ toast('❌ បិទមិនបាន: ' + errMsg(e), 'err'); }
+  pollAccount().catch(()=>{});
+}
+
+async function closeHalf(id){
+  const p = findPos(id); if(!p) return;
+  const sp = S.specs[p.symbol] || (S.specs[p.symbol] = await S.conn.getSymbolSpecification(p.symbol).catch(()=>null));
+  const step = sp && sp.volumeStep ? sp.volumeStep : 0.01;
+  const min = sp && sp.minVolume ? sp.minVolume : step;
+  const half = parseFloat((Math.floor((p.volume/2)/step)*step).toFixed(decimalsOf(step)));
+  if(half < min || p.volume - half < min){ toast('Lot តូចពេក មិនអាចបិទពាក់កណ្តាលបាន','err'); return; }
+  const ok = await confirmIf('បិទពាក់កណ្តាល #' + p.id,
+    `<div class="kv"><span>${esc(p.symbol)} ${shortType(p.type)}</span><b class="num">${p.volume} → បិទ ${half}</b></div>`, 'បិទ ' + half, 'red');
+  if(!ok) return;
+  try{ await S.conn.closePositionPartially(String(p.id), half); toast('✅ បិទ ' + half + ' lot រួច', 'ok'); }
+  catch(e){ toast('❌ ' + errMsg(e), 'err'); }
+  pollAccount().catch(()=>{});
+}
+
+let editTarget = null;
+async function openEdit(id){
+  editTarget = findPos(id);
+  if(!editTarget) return;
+  const p = editTarget;
+  const d = (S.specs[p.symbol] && S.specs[p.symbol].digits!=null) ? S.specs[p.symbol].digits : guessDigits(p.openPrice);
+  const pr = modal('កែ SL/TP #' + p.id,
+    `<div class="kv"><span>${esc(p.symbol)} ${shortType(p.type)} ${p.volume}</span><b class="num">Open ${fp(p.openPrice,d)} · Now ${fp(p.currentPrice,d)}</b></div>
+     <div class="grid2" style="margin-top:12px">
+       <div><label class="lbl">Stop Loss (price)</label><input class="field num" id="eSL" inputmode="decimal" value="${p.stopLoss?fp(p.stopLoss,d):''}"></div>
+       <div><label class="lbl">Take Profit (price)</label><input class="field num" id="eTP" inputmode="decimal" value="${p.takeProfit?fp(p.takeProfit,d):''}"></div>
+     </div>
+     <div class="btnrow" style="margin-top:10px"><button class="btn sm" id="eBE" type="button">🎯 SL = Break-even</button></div>
+     <div class="hint">ទុកទទេ = មិនប្តូរ</div>`, 'រក្សាទុក', 'gold');
+  $('eBE').onclick = () => { $('eSL').value = fp(p.openPrice, d); };
+  const slEl = $('eSL'), tpEl = $('eTP');
+  const ok = await pr;
+  if(!ok) return;
+  const sl = parseFloat(slEl.value.replace(',','.')), tp = parseFloat(tpEl.value.replace(',','.'));
+  const nsl = isNaN(sl) ? (p.stopLoss || undefined) : sl;
+  const ntp = isNaN(tp) ? (p.takeProfit || undefined) : tp;
+  try{ await S.conn.modifyPosition(String(p.id), nsl, ntp); toast('✅ កែ SL/TP រួច', 'ok'); }
+  catch(e){ toast('❌ ' + errMsg(e), 'err'); }
+  pollAccount().catch(()=>{});
+}
+
+async function cancelOrd(id){
+  const ok = await confirmIf('Cancel Order #' + id, '<div class="km">តើចង់លុប Pending Order នេះមែនទេ?</div>', 'Cancel Order', 'red');
+  if(!ok) return;
+  try{ await S.conn.cancelOrder(String(id)); toast('✅ លុប Order រួច', 'ok'); }
+  catch(e){ toast('❌ ' + errMsg(e), 'err'); }
+  pollAccount().catch(()=>{});
+}
+
+async function closeMany(filter, label){
+  const list = (S.positions||[]).filter(filter);
+  if(!list.length){ toast('មិនមាន Position ត្រូវបិទទេ'); return; }
+  const tot = list.reduce((a,p)=>a+(p.profit||0)+(p.swap||0)+(p.commission||0),0);
+  const ok = await modal(label,
+    `<div class="kv"><span>ចំនួន Position</span><b>${list.length}</b></div>
+     <div class="kv"><span>P/L សរុប</span><b class="num ${pnlClass(tot)}">${signed(tot)}</b></div>`, 'បិទ ' + list.length + ' Position', 'red');
+  if(!ok) return;
+  let done = 0, fail = 0;
+  for(const p of list){
+    try{ await S.conn.closePosition(String(p.id)); done++; }catch(e){ fail++; console.warn(e); }
+  }
+  toast(`បិទបាន ${done}` + (fail?` · បរាជ័យ ${fail}`:''), fail?'err':'ok'); vibrate(40);
+  pollAccount().catch(()=>{});
+}
+
+/* ---------------- History ---------------- */
+async function loadHistory(){
+  if(!S.connected){ toast('សូមភ្ជាប់គណនីជាមុន','err'); return; }
+  $('histList').innerHTML = '<div class="empty km">កំពុងទាញ...</div>';
+  const end = new Date(Date.now() + 60*60*1000);
+  const start = new Date(); start.setHours(0,0,0,0); start.setDate(start.getDate() - (S.histDays - 1));
+  try{
+    let all = [], offset = 0;
+    for(let i=0;i<10;i++){
+      const r = await S.conn.getDealsByTimeRange(start, end, offset, 1000);
+      const deals = (r && r.deals) || [];
+      all = all.concat(deals);
+      if(deals.length < 1000) break;
+      offset += 1000;
+    }
+    const closed = all.filter(d => /DEAL_ENTRY_OUT|DEAL_ENTRY_INOUT|DEAL_ENTRY_OUT_BY/.test(d.entryType||'') && /DEAL_TYPE_(BUY|SELL)$/.test(d.type||''));
+    closed.sort((a,b)=>new Date(b.time)-new Date(a.time));
+    const net = closed.reduce((a,d)=>a+(d.profit||0)+(d.commission||0)+(d.swap||0),0);
+    const wins = closed.filter(d=>(d.profit||0)+(d.commission||0)+(d.swap||0) > 0).length;
+    const n = $('hNet'); n.textContent = signed(net); n.className = 'v num ' + pnlClass(net);
+    $('hCount').textContent = closed.length;
+    $('hWin').textContent = closed.length ? Math.round(wins*100/closed.length) + '%' : '—';
+    $('histList').innerHTML = closed.length ? closed.slice(0,300).map(d => {
+      const pl = (d.profit||0)+(d.commission||0)+(d.swap||0);
+      const orig = d.type === 'DEAL_TYPE_SELL' ? 'BUY' : 'SELL'; // closing deal is opposite of original position
+      const t = new Date(d.time);
+      return `<div class="pcard"><div class="h" style="margin:0">
+        <div><b>${esc(d.symbol||'')}</b><span class="tag ${orig==='BUY'?'buy':'sell'}">${orig} ${d.volume??''}</span>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:4px" class="num">${t.toLocaleDateString()} ${t.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})} · @ ${d.price??''}</div></div>
+        <div class="num ${pnlClass(pl)}" style="font-weight:800;font-size:15px">${signed(pl)}</div></div></div>`;
+    }).join('') : '<div class="empty km">មិនមាន Trade បិទក្នុងរយៈពេលនេះ</div>';
+  }catch(e){
+    $('histList').innerHTML = '<div class="empty km">ទាញប្រវត្តិមិនបាន: ' + esc(errMsg(e)) + '</div>';
+  }
+}
+
+/* ---------------- Settings ---------------- */
+function readSettingsForm(){
+  cfg.accountId = $('accId').value.trim();
+  cfg.remember = $('remember').checked;
+  const syms = $('symbols').value.split(',').map(s=>s.trim()).filter(Boolean);
+  cfg.symbols = syms.length ? Array.from(new Set(syms)) : DEFAULTS.symbols.slice();
+  if(!cfg.symbols.includes(cfg.symbol)) cfg.symbol = cfg.symbols[0];
+  cfg.confirm = $('confirmT').checked;
+  cfg.undeploy = $('undeploy').checked;
+  cfg.priceMs = parseInt($('priceMs').value,10) || 1000;
+  cfg.dataMs = parseInt($('dataMs').value,10) || 3000;
+}
+function fillSettingsForm(){
+  $('token').value = loadToken();
+  $('accId').value = cfg.accountId;
+  $('remember').checked = cfg.remember;
+  $('symbols').value = cfg.symbols.join(',');
+  $('confirmT').checked = cfg.confirm;
+  $('undeploy').checked = cfg.undeploy;
+  $('priceMs').value = String(cfg.priceMs);
+  $('dataMs').value = String(cfg.dataMs);
+  $('lot').value = cfg.lot;
+  $('slMode').value = cfg.slMode;
+}
+function onSettingChange(){ readSettingsForm(); saveCfg(); renderSymbolChips(); }
+
+async function loadAccounts(){
+  const token = $('token').value.trim();
+  if(!token){ toast('សូមបញ្ចូល Token ជាមុន','err'); return; }
+  $('accPick').innerHTML = '<div class="hint">កំពុងទាញ...</div>';
+  try{
+    await ensureSdk();
+    const Api = MetaApiCtor();
+    const api = new Api(token);
+    const accs = await api.metatraderAccountApi.getAccountsWithInfiniteScrollPagination();
+    try{ api.close && api.close(); }catch(e){}
+    if(!accs || !accs.length){ $('accPick').innerHTML = '<div class="hint km">មិនមានគណនីទេ — បន្ថែមនៅ app.metaapi.cloud</div>'; return; }
+    $('accPick').innerHTML = accs.map(a => `<button class="btn block" style="margin-bottom:6px;text-align:left" data-acc="${esc(a.id)}">
+      <b>${esc(a.name||'MT')}</b> · ${esc(a.login||'')} <span style="color:var(--muted);font-size:12px">@ ${esc(a.server||'')} · ${esc(a.state||'')}</span></button>`).join('');
+  }catch(e){
+    $('accPick').innerHTML = '<div class="hint neg">' + esc(errMsg(e)) + '</div>';
+  }
+}
+
+async function searchSymbols(){
+  if(!S.connected){ toast('សូមភ្ជាប់គណនីជាមុន','err'); return; }
+  const q = $('symSearch').value.trim().toUpperCase();
+  try{
+    if(!S.allSymbols) S.allSymbols = await S.conn.getSymbols();
+    const res = S.allSymbols.filter(s => !q || s.toUpperCase().includes(q)).slice(0,40);
+    $('symResults').innerHTML = res.length ? res.map(s => `<button class="chip sm" data-add="${esc(s)}">+ ${esc(s)}</button>`).join('') : '<div class="hint km">រកមិនឃើញ</div>';
+  }catch(e){ toast('ស្វែងរកមិនបាន: ' + errMsg(e), 'err'); }
+}
+
+/* ---------------- Navigation ---------------- */
+function switchView(v){
+  document.querySelectorAll('.view').forEach(el => el.classList.toggle('active', el.id === 'view-'+v));
+  document.querySelectorAll('.tab').forEach(el => el.classList.toggle('active', el.dataset.v === v));
+  if(v==='hist' && S.connected) loadHistory();
+  window.scrollTo({top:0});
+}
+
+/* ---------------- Events ---------------- */
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => switchView(t.dataset.v));
+$('connectBtn').onclick = connect;
+$('disconnectBtn').onclick = disconnect;
+$('eyeBtn').onclick = () => { const t=$('token'); const show = t.type==='password'; t.type = show?'text':'password'; $('eyeBtn').textContent = show?'លាក់':'បង្ហាញ'; };
+$('loadAccs').onclick = loadAccounts;
+$('accPick').addEventListener('click', e => {
+  const b = e.target.closest('[data-acc]'); if(!b) return;
+  $('accId').value = b.dataset.acc; onSettingChange(); toast('បានជ្រើស Account', 'ok'); $('accPick').innerHTML='';
+});
+['accId','symbols','remember','confirmT','undeploy','priceMs','dataMs'].forEach(id => $(id).addEventListener('change', onSettingChange));
+$('remember').addEventListener('change', () => saveToken($('token').value.trim()));
+$('token').addEventListener('change', () => saveToken($('token').value.trim()));
+$('symSearchBtn').onclick = searchSymbols;
+$('symSearch').addEventListener('keydown', e => { if(e.key==='Enter') searchSymbols(); });
+$('symResults').addEventListener('click', e => {
+  const b = e.target.closest('[data-add]'); if(!b) return;
+  const s = b.dataset.add;
+  if(!cfg.symbols.includes(s)) cfg.symbols.push(s);
+  $('symbols').value = cfg.symbols.join(','); saveCfg(); renderSymbolChips(); toast('បន្ថែម ' + s, 'ok');
+});
+$('clearData').onclick = async () => {
+  const ok = await modal('លុបទិន្នន័យ', '<div class="km">លុប Token, Account ID និង Settings ទាំងអស់ពីទូរស័ព្ទនេះ?</div>', 'លុប', 'red');
+  if(!ok) return;
+  if(S.connected) await disconnect();
+  safeDel(localStorage,LS_KEY); safeDel(localStorage,TOKEN_KEY); safeDel(sessionStorage,TOKEN_KEY);
+  cfg = loadCfg(); fillSettingsForm(); renderSymbolChips(); toast('លុបរួច', 'ok');
+};
+
+$('symChips').addEventListener('click', async e => {
+  const b = e.target.closest('[data-s]'); if(!b) return;
+  cfg.symbol = b.dataset.s; saveCfg();
+  S.price = null; S.lastBid = S.lastAsk = null;
+  renderSymbolChips(); renderPrice(); renderSymbolInfo();
+  if(S.connected){ await loadSpec(cfg.symbol); pollPrice().catch(()=>{}); }
+});
+$('lotMinus').onclick = () => { $('lot').value = normVol((parseFloat($('lot').value)||0) - volStep()); normLotInput(); };
+$('lotPlus').onclick = () => { $('lot').value = normVol((parseFloat($('lot').value)||0) + volStep()); normLotInput(); };
+$('lot').addEventListener('change', normLotInput);
+$('lotChips').addEventListener('click', e => { const b=e.target.closest('[data-l]'); if(!b) return; $('lot').value=b.dataset.l; normLotInput(); });
+$('slMode').addEventListener('change', () => { cfg.slMode = $('slMode').value; saveCfg(); updateHint(); });
+$('sl').addEventListener('input', updateHint);
+$('tp').addEventListener('input', updateHint);
+$('buyBtn').onclick = () => placeOrder('BUY');
+$('sellBtn').onclick = () => placeOrder('SELL');
+
+$('posList').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if(!b || !S.connected) return;
+  const id = b.dataset.id;
+  if(b.dataset.act==='close') closePos(id);
+  else if(b.dataset.act==='half') closeHalf(id);
+  else if(b.dataset.act==='edit') openEdit(id);
+});
+$('ordList').addEventListener('click', e => {
+  const b = e.target.closest('[data-act="cancel"]'); if(!b || !S.connected) return;
+  cancelOrd(b.dataset.id);
+});
+$('closeAll').onclick = () => S.connected && closeMany(()=>true, 'បិទ Position ទាំងអស់');
+$('closeWin').onclick = () => S.connected && closeMany(p=>(p.profit||0)+(p.swap||0)+(p.commission||0) > 0, 'បិទតែ Position ចំណេញ');
+$('closeLoss').onclick = () => S.connected && closeMany(p=>(p.profit||0)+(p.swap||0)+(p.commission||0) < 0, 'បិទតែ Position ខាត');
+$('histSeg').addEventListener('click', e => {
+  const b = e.target.closest('[data-d]'); if(!b) return;
+  document.querySelectorAll('#histSeg button').forEach(x=>x.classList.toggle('active', x===b));
+  S.histDays = parseInt(b.dataset.d,10); loadHistory();
+});
+$('histRefresh').onclick = loadHistory;
+
+/* ---------------- Open MetaTrader 5 app ---------------- */
+// Android: intent URL opens net.metaquotes.metatrader5 (falls back to Play Store if not installed).
+// iPhone: Apple does not allow opening another app by package name; we send the user to the App Store page.
+const MT5_PKG = 'net.metaquotes.metatrader5';
+const MT5_PLAY = 'https://play.google.com/store/apps/details?id=' + MT5_PKG;
+const MT5_IOS = 'https://apps.apple.com/app/metatrader-5/id413251709';
+$('openMt5').onclick = e => {
+  e.preventDefault();
+  const ua = navigator.userAgent || '';
+  if(/android/i.test(ua)){
+    location.href = 'intent://#Intent;package=' + MT5_PKG +
+      ';action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;' +
+      'S.browser_fallback_url=' + encodeURIComponent(MT5_PLAY) + ';end';
+  }else if(/iphone|ipad|ipod/i.test(ua)){
+    location.href = MT5_IOS;
+  }else{
+    window.open(MT5_PLAY, '_blank');
+  }
+};
+
+/* ---------------- Init ---------------- */
+fillSettingsForm();
+renderSymbolChips(); renderLotChips(); renderAccount(); renderPositions(); renderPrice(); renderSymbolInfo();
+setLocked(true);
+if(!loadToken() || !cfg.accountId) switchView('set');
+if('serviceWorker' in navigator && location.protocol==='https:'){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
+})();
+</script>
+</body>
+</html>
