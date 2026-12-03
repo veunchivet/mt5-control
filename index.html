@@ -154,7 +154,7 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
 .sw input:checked+span:before{transform:translateX(20px)}
 
 /* Tabs */
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(4,1fr);
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,1fr);
   background:rgba(12,14,20,.92);backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:6px 6px calc(6px + var(--safe-b))}
 .tab{background:transparent;padding:6px 0;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--dim);font-size:11px;font-weight:600}
 .tab svg{width:22px;height:22px}
@@ -199,6 +199,15 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:12px}
 .seg button{background:transparent;padding:8px;border-radius:9px;font-weight:600;font-size:12.5px;color:var(--muted)}
 .seg button.active{background:var(--card2);color:var(--gold2);border:1px solid var(--line2)}
+.log{font-size:12px;max-height:280px;overflow:auto}
+.log div{padding:6px 0;border-bottom:1px dashed var(--line);word-break:break-word}
+.log .t{color:var(--dim);margin-right:7px;font-size:11px}
+.log .err{color:#ff8494} .log .ok{color:#5fe3a8}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px 10px}
+.pgrid label.lbl{margin-bottom:4px}
+.pgrid .hint{margin-top:3px;min-height:14px;font-size:11px}
+.state-STOPPED{color:var(--dim)} .state-WAITING{color:var(--gold2)} .state-BUY{color:var(--green)}
+.state-SELL{color:var(--red)} .state-HEDGED{color:var(--blue)}
 .lockmask{position:relative}
 .lockmask.off:after{content:attr(data-msg);position:absolute;inset:0;background:rgba(10,12,17,.72);border-radius:var(--radius);
   display:grid;place-items:center;color:var(--muted);font-size:13px;text-align:center;padding:20px}
@@ -303,6 +312,69 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
     <div class="plist" id="ordList"><div class="empty km">មិនមាន Pending Order ទេ</div></div>
   </section>
 
+  <!-- ============ BOT ============ -->
+  <section class="view" id="view-bot">
+    <div class="card gold">
+      <div class="hero" style="margin-bottom:12px">
+        <div>
+          <div class="k">Bot · <span id="botSymLbl">XAUUSD</span></div>
+          <div class="big state-STOPPED" id="botState">STOPPED</div>
+          <div class="hint num" id="botSub" style="margin:2px 0 0;min-height:0">—</div>
+        </div>
+        <div style="text-align:right">
+          <div class="k">Bot P/L</div>
+          <div class="num" id="botPL" style="font-size:20px;font-weight:800">0.00</div>
+          <div class="hint num" id="botCycles" style="margin:2px 0 0;min-height:0">Cycle 0</div>
+        </div>
+      </div>
+      <div class="tradebtns">
+        <button class="tbtn buy" id="botStart">▶ START<small class="km">ដាក់ Buy Stop + Sell Stop</small></button>
+        <button class="tbtn sell" id="botStop" disabled>■ STOP<small class="km">ឈប់ + លុប Pending</small></button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><span>Settings (គិតជា Points)</span><span class="pill num" id="botPtInfo">1 pt = —</span></h3>
+      <div class="pgrid">
+        <div><label class="lbl">Lot</label><input class="field num" id="bLot" inputmode="decimal"><div class="hint"></div></div>
+        <div><label class="lbl">Digit <span class="km">(ចម្ងាយ Pending)</span></label><input class="field num" id="bDigit" inputmode="numeric"><div class="hint num" id="hDigit"></div></div>
+        <div><label class="lbl">Gap <span class="km">(ដេញតាម)</span></label><input class="field num" id="bGap" inputmode="numeric"><div class="hint num" id="hGap"></div></div>
+        <div><label class="lbl">Step <span class="km">(រំកិលម្តង)</span></label><input class="field num" id="bStep" inputmode="numeric"><div class="hint num" id="hStep"></div></div>
+        <div><label class="lbl">BE <span class="km">ចាប់ផ្តើម</span></label><input class="field num" id="bBE" inputmode="numeric"><div class="hint num" id="hBE"></div></div>
+        <div><label class="lbl">BE Lock (+)</label><input class="field num" id="bLock" inputmode="numeric"><div class="hint num" id="hLock"></div></div>
+        <div><label class="lbl">Trail <span class="km">(SL រត់តាម)</span></label><input class="field num" id="bTrail" inputmode="numeric"><div class="hint num" id="hTrail"></div></div>
+        <div><label class="lbl">SL <span class="km">ដំបូង (0=គ្មាន)</span></label><input class="field num" id="bSL" inputmode="numeric"><div class="hint num" id="hSL"></div></div>
+        <div><label class="lbl">TP <span class="km">(0=គ្មាន)</span></label><input class="field num" id="bTP" inputmode="numeric"><div class="hint num" id="hTP"></div></div>
+      </div>
+      <div style="margin-top:8px">
+        <div class="toggle">
+          <div><div class="t km">Loop — ចាប់ផ្តើមវគ្គថ្មីដោយស្វ័យប្រវត្តិ</div><div class="d km">ពេល Position ទាំងអស់បិទ → ដាក់ Buy Stop/Sell Stop ថ្មី</div></div>
+          <label class="sw"><input type="checkbox" id="bLoop"><span></span></label>
+        </div>
+        <div class="toggle">
+          <div><div class="t km">SL Server (Backup)</div><div class="d km">MetaApi រំកិល SL ជាជំហាន ទោះបិទទូរស័ព្ទ (សាកលើ Demo មុន)</div></div>
+          <label class="sw"><input type="checkbox" id="bServer"><span></span></label>
+        </div>
+      </div>
+    </div>
+
+    <div class="card help km">
+      <h3>Bot ដំណើរការយ៉ាងម៉េច?</h3>
+      <ol>
+        <li><b>START</b> → ដាក់ <b>Buy Stop</b> ខាងលើ និង <b>Sell Stop</b> ខាងក្រោមតម្លៃ ឆ្ងាយ <b>Digit</b> points</li>
+        <li>ពេលម្ខាងចូលជា Position → Pending <b>ម្ខាងទៀតដេញតាមតម្លៃ</b> ឆ្ងាយ <b>Gap</b> points (រំកិលតែមកជិតតម្លៃ រាល់ពេលតម្លៃទៅបាន <b>Step</b> points)</li>
+        <li>ពេលចំណេញដល់ <b>BE ចាប់ផ្តើម</b> → ដាក់ SL ត្រឹមតម្លៃចូល + <b>BE Lock</b> → បន្ទាប់មក SL <b>រត់តាមតម្លៃ</b> ឆ្ងាយ <b>Trail</b> points</li>
+        <li>ពេល Position របស់ Bot បិទអស់ → លុប Pending ដែលនៅសល់ → ចាប់ផ្តើមវគ្គថ្មី (បើបើក Loop)</li>
+      </ol>
+      ⚠️ Bot ដំណើរការតែពេល <b>App បើក និងអេក្រង់ភ្លឺ</b>។ App ព្យាយាមរក្សាអេក្រង់កុំឱ្យបិទ។ Bot ប៉ះតែ Order ដែលវាបើកខ្លួនឯងប៉ុណ្ណោះ (magic <code>20261203</code>) មិនប៉ះ Order ដែលអ្នកបើកដោយដៃទេ។
+    </div>
+
+    <div class="card">
+      <h3><span>Log</span><button class="btn sm ghost" id="botLogClear">Clear</button></h3>
+      <div class="log" id="botLog"><div class="empty km">មិនទាន់មាន log</div></div>
+    </div>
+  </section>
+
   <!-- ============ HISTORY ============ -->
   <section class="view" id="view-hist">
     <div class="seg" id="histSeg">
@@ -403,6 +475,8 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>Trade</button>
   <button class="tab" data-v="pos">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h10M7 13h10M7 17h6"/></svg>Positions<span class="badge" id="posBadge" style="display:none">0</span></button>
+  <button class="tab" data-v="bot">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9 17h6"/></svg>Bot<span class="badge" id="botBadge" style="display:none">ON</span></button>
   <button class="tab" data-v="hist">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>History</button>
   <button class="tab" data-v="set">
@@ -440,7 +514,9 @@ const LS_KEY = 'chivet_mt5_cfg_v1';
 const TOKEN_KEY = 'chivet_mt5_token_v1';
 const DEFAULTS = {
   accountId:'', remember:true, symbols:['XAUUSD','EURUSD','BTCUSD'], symbol:'XAUUSD',
-  confirm:true, undeploy:false, priceMs:1000, dataMs:3000, lot:0.01, slMode:'ABSOLUTE_PRICE'
+  confirm:true, undeploy:false, priceMs:1000, dataMs:3000, lot:0.01, slMode:'ABSOLUTE_PRICE',
+  botRunning:false,
+  bot:{ lot:0.01, digit:200, gap:200, step:10, be:100, lock:10, trail:100, sl:0, tp:0, loop:true, server:false }
 };
 function safeGet(store,k){ try{ return store.getItem(k); }catch(e){ return null; } }
 function safeSet(store,k,v){ try{ store.setItem(k,v); }catch(e){} }
@@ -448,7 +524,9 @@ function safeDel(store,k){ try{ store.removeItem(k); }catch(e){} }
 function loadCfg(){
   let c = {};
   try{ c = JSON.parse(safeGet(localStorage,LS_KEY) || '{}') || {}; }catch(e){ c = {}; }
-  return Object.assign({}, DEFAULTS, c);
+  const out = Object.assign({}, DEFAULTS, c);
+  out.bot = Object.assign({}, DEFAULTS.bot, c.bot || {});
+  return out;
 }
 function saveCfg(){ safeSet(localStorage, LS_KEY, JSON.stringify(cfg)); }
 function loadToken(){ return safeGet(localStorage,TOKEN_KEY) || safeGet(sessionStorage,TOKEN_KEY) || ''; }
@@ -612,6 +690,7 @@ async function connect(){
     await loadSpec(cfg.symbol);
     startLoops();
     switchView('trade');
+    if(cfg.botRunning) toast('🤖 Bot កំពុងដំណើរការមុនពេលបិទ App — ចូល Bot ហើយចុច START ដើម្បីបន្ត', '');
   }catch(e){
     console.error(e);
     step(cur,'fail');
@@ -624,6 +703,7 @@ async function connect(){
 }
 
 async function disconnect(){
+  if(BOT.running) botHalt('Bot ឈប់ (ផ្តាច់គណនី) — Pending នៅលើ Server ដដែល');
   stopLoops();
   S.connected = false; setLocked(true);
   setStatus('wait','Closing');
@@ -1100,6 +1180,7 @@ $('symChips').addEventListener('click', async e => {
   S.price = null; S.lastBid = S.lastAsk = null;
   renderSymbolChips(); renderPrice(); renderSymbolInfo();
   if(S.connected){ await loadSpec(cfg.symbol); pollPrice().catch(()=>{}); }
+  renderBotHints(); renderBot();
 });
 $('lotMinus').onclick = () => { $('lot').value = normVol((parseFloat($('lot').value)||0) - volStep()); normLotInput(); };
 $('lotPlus').onclick = () => { $('lot').value = normVol((parseFloat($('lot').value)||0) + volStep()); normLotInput(); };
@@ -1152,9 +1233,285 @@ $('openMt5').onclick = e => {
   }
 };
 
+/* =====================================================================
+   🤖 STOP-ORDER BOT
+   Buy Stop + Sell Stop → one fills → opposite pending chases price (Gap)
+   → BE when profit ≥ BE → trailing SL (Trail). All distances in points.
+   ===================================================================== */
+const MAGIC = 20261203;
+const BOT = { running:false, symbol:null, hadPos:false, cycles:0, logs:[], cool:{}, wl:null, stopLoop:null,
+              busy:false, seen:new Set(), view:null };
+
+function blog(msg, type){
+  BOT.logs.unshift({ t:new Date(), msg, type:type||'' });
+  if(BOT.logs.length > 120) BOT.logs.length = 120;
+  renderBotLog();
+}
+function renderBotLog(){
+  $('botLog').innerHTML = BOT.logs.length
+    ? BOT.logs.map(l => `<div class="${l.type}"><span class="t num">${l.t.toLocaleTimeString([], {hour12:false})}</span>${esc(l.msg)}</div>`).join('')
+    : '<div class="empty km">មិនទាន់មាន log</div>';
+}
+function symInfo(sym){
+  const sp = S.specs[sym];
+  const d = sp && sp.digits != null ? sp.digits : digits();
+  const pt = Math.pow(10, -d);
+  const tick = sp && sp.tickSize ? sp.tickSize : pt;
+  return { d, pt, tick, sp };
+}
+function roundPx(x, sym){ const { d, tick } = symInfo(sym); return parseFloat((Math.round(x / tick) * tick).toFixed(d)); }
+function volFor(sym, v){
+  const { sp } = symInfo(sym);
+  const step = sp && sp.volumeStep ? sp.volumeStep : 0.01;
+  const min = sp && sp.minVolume ? sp.minVolume : step, max = sp && sp.maxVolume ? sp.maxVolume : 1000;
+  let n = Math.round((parseFloat(v) || 0) / step) * step;
+  n = Math.min(max, Math.max(min, n));
+  return parseFloat(n.toFixed(decimalsOf(step)));
+}
+const BOT_FIELDS = [['bLot','lot'],['bDigit','digit'],['bGap','gap'],['bStep','step'],['bBE','be'],['bLock','lock'],['bTrail','trail'],['bSL','sl'],['bTP','tp']];
+function fillBotForm(){
+  BOT_FIELDS.forEach(([id,k]) => $(id).value = cfg.bot[k]);
+  $('bLoop').checked = !!cfg.bot.loop; $('bServer').checked = !!cfg.bot.server;
+  renderBotHints();
+}
+function readBotForm(){
+  BOT_FIELDS.forEach(([id,k]) => {
+    const v = parseFloat(String($(id).value).replace(',', '.'));
+    if(!isNaN(v) && v >= 0) cfg.bot[k] = v;
+  });
+  cfg.bot.loop = $('bLoop').checked; cfg.bot.server = $('bServer').checked;
+  saveCfg(); renderBotHints();
+}
+function renderBotHints(){
+  const sym = BOT.symbol || cfg.symbol;
+  const { d, pt } = symInfo(sym);
+  $('botPtInfo').textContent = '1 pt = ' + pt.toFixed(d);
+  [['bDigit','hDigit'],['bGap','hGap'],['bStep','hStep'],['bBE','hBE'],['bLock','hLock'],['bTrail','hTrail'],['bSL','hSL'],['bTP','hTP']].forEach(([i,h]) => {
+    const v = parseFloat($(i).value) || 0;
+    $(h).textContent = v ? '≈ ' + (v * pt).toFixed(d) + ' ក្នុងតម្លៃ' : '';
+  });
+}
+const isMine = o => Number(o.magic) === MAGIC && o.symbol === BOT.symbol;
+const cooled = k => BOT.cool[k] && Date.now() < BOT.cool[k];
+async function act(key, fn, okMsg){
+  if(cooled(key) || !BOT.running) return false;
+  try{ await fn(); if(okMsg) blog(okMsg); return true; }
+  catch(e){ blog('❌ ' + errMsg(e), 'err'); BOT.cool[key] = Date.now() + 8000; return false; }
+}
+
+/* Server-side backup: stepwise threshold trailing SL run by MetaApi (works with phone off, max once/15s). */
+function serverTSL(){
+  const b = cfg.bot; if(!b.server) return undefined;
+  const step = Math.max(b.step, Math.round(b.trail / 2), 10);
+  const thresholds = [];
+  for(let k = 0; k < 50; k++){
+    const t = b.be + k * step;
+    thresholds.push({ threshold: t, stopLoss: Math.max(b.lock, t - b.trail) });
+  }
+  return { threshold: { thresholds, units: 'RELATIVE_POINTS', stopPriceBase: 'OPEN_PRICE' } };
+}
+function pendOpts(){
+  const o = { comment: 'CKH-BOT', magic: MAGIC };
+  const t = serverTSL(); if(t) o.trailingStopLoss = t;
+  return o;
+}
+function modOpts(){ const o = {}; const t = serverTSL(); if(t) o.trailingStopLoss = t; return o; }
+/* absolute SL/TP for a stop order at price px */
+function sltpFor(side, px, sym){
+  const b = cfg.bot, { pt } = symInfo(sym), dir = side === 'BUY' ? 1 : -1;
+  return {
+    sl: b.sl > 0 ? roundPx(px - dir * b.sl * pt, sym) : undefined,
+    tp: b.tp > 0 ? roundPx(px + dir * b.tp * pt, sym) : undefined
+  };
+}
+async function placeStop(side, price){
+  const b = cfg.bot, sym = BOT.symbol, { d, pt } = symInfo(sym);
+  const vol = volFor(sym, b.lot);
+  const px = roundPx(side === 'BUY' ? price.ask + b.digit * pt : price.bid - b.digit * pt, sym);
+  const { sl, tp } = sltpFor(side, px, sym);
+  const fn = side === 'BUY' ? 'createStopBuyOrder' : 'createStopSellOrder';
+  await S.conn[fn](sym, vol, px, sl, tp, pendOpts());
+  blog(`📌 ${side} STOP ${vol} @ ${px.toFixed(d)}` + (sl ? ` · SL ${sl.toFixed(d)}` : '') + (tp ? ` · TP ${tp.toFixed(d)}` : ''));
+}
+async function chase(order, side, target){
+  const sym = BOT.symbol, { d } = symInfo(sym);
+  const { sl, tp } = sltpFor(side, target, sym);
+  await S.conn.modifyOrder(String(order.id), target, sl, tp, modOpts());
+  blog(`${side === 'SELL' ? '⤴ Sell Stop' : '⤵ Buy Stop'} ដេញតាម ${fp(order.openPrice, d)} → ${target.toFixed(d)}`);
+}
+
+async function botTick(){
+  if(!BOT.running || !S.conn) return;
+  BOT.busy = true;
+  try{
+    const sym = BOT.symbol, b = cfg.bot, { pt, d } = symInfo(sym), eps = pt / 10;
+    const [price, positions, orders] = await Promise.all([
+      S.conn.getSymbolPrice(sym, true), S.conn.getPositions(), S.conn.getOrders()
+    ]);
+    S.positions = positions || []; S.orders = orders || []; renderPositions();
+    if(sym === cfg.symbol){ S.price = price; renderPrice(); }
+    const myPos = S.positions.filter(isMine), myOrd = S.orders.filter(isMine);
+    const bs = myOrd.find(o => o.type === 'ORDER_TYPE_BUY_STOP');
+    const ss = myOrd.find(o => o.type === 'ORDER_TYPE_SELL_STOP');
+    BOT.view = { price, myPos, myOrd, bs, ss };
+
+    for(const p of myPos){
+      if(!BOT.seen.has(String(p.id))){
+        BOT.seen.add(String(p.id));
+        blog(`⚡ ${p.type === 'POSITION_TYPE_BUY' ? 'BUY' : 'SELL'} ចូលហើយ #${p.id} @ ${fp(p.openPrice, d)}`, 'ok');
+        vibrate([30,60,30]);
+      }
+    }
+    if(myPos.length) BOT.hadPos = true;
+
+    /* ---- no bot positions ---- */
+    if(!myPos.length){
+      if(BOT.hadPos){
+        for(const o of myOrd) await act('cancel' + o.id, () => S.conn.cancelOrder(String(o.id)), `🗑 លុប ${shortType(o.type)} #${o.id} (វគ្គចប់)`);
+        if(myOrd.length) return;          // confirm empty on next tick
+        BOT.cycles++; BOT.hadPos = false;
+        blog(`✔ វគ្គទី ${BOT.cycles} ចប់`, 'ok');
+        if(!b.loop){ botHalt('Bot ឈប់ (Loop បិទ)'); return; }
+      }
+      if(!bs) await act('placeBUY', () => placeStop('BUY', price));
+      if(!ss) await act('placeSELL', () => placeStop('SELL', price));
+      return;
+    }
+
+    /* ---- opposite pending chases price ---- */
+    const hasBuy = myPos.some(p => p.type === 'POSITION_TYPE_BUY');
+    const hasSell = myPos.some(p => p.type === 'POSITION_TYPE_SELL');
+    if(hasBuy && !hasSell && ss){
+      const target = roundPx(price.bid - b.gap * pt, sym);
+      if(target - ss.openPrice >= b.step * pt - eps) await act('chase' + ss.id, () => chase(ss, 'SELL', target));
+    }
+    if(hasSell && !hasBuy && bs){
+      const target = roundPx(price.ask + b.gap * pt, sym);
+      if(bs.openPrice - target >= b.step * pt - eps) await act('chase' + bs.id, () => chase(bs, 'BUY', target));
+    }
+
+    /* ---- BE + trailing SL ---- */
+    for(const p of myPos){
+      if(!BOT.running) return;
+      const isBuy = p.type === 'POSITION_TYPE_BUY';
+      const profitPts = isBuy ? (price.bid - p.openPrice) / pt : (p.openPrice - price.ask) / pt;
+      if(profitPts < b.be) continue;
+      const sl = roundPx(isBuy ? Math.max(p.openPrice + b.lock * pt, price.bid - b.trail * pt)
+                               : Math.min(p.openPrice - b.lock * pt, price.ask + b.trail * pt), sym);
+      const cur = p.stopLoss || 0;
+      const better = !cur || (isBuy ? sl - cur >= b.step * pt - eps : cur - sl >= b.step * pt - eps);
+      if(!better) continue;
+      const first = !cur || (isBuy ? cur < p.openPrice : cur > p.openPrice);
+      await act('sl' + p.id, () => S.conn.modifyPosition(String(p.id), sl, p.takeProfit || undefined),
+        `${first ? '🛡 BE' : '➜ Trail'} ${isBuy ? 'BUY' : 'SELL'} #${p.id} SL → ${sl.toFixed(d)}`);
+    }
+  }finally{
+    BOT.busy = false; renderBot();
+  }
+}
+
+function renderBot(){
+  const v = BOT.view, sym = BOT.symbol || cfg.symbol, { d } = symInfo(sym);
+  $('botSymLbl').textContent = sym;
+  let st = 'STOPPED', cls = 'STOPPED', sub = 'ចុច START ដើម្បីចាប់ផ្តើម';
+  if(BOT.running){
+    const myPos = v ? v.myPos : [], hasBuy = myPos.some(p => p.type === 'POSITION_TYPE_BUY'), hasSell = myPos.some(p => p.type === 'POSITION_TYPE_SELL');
+    if(hasBuy && hasSell){ st = 'HEDGED'; cls = 'HEDGED'; }
+    else if(hasBuy){ st = 'ACTIVE BUY'; cls = 'BUY'; }
+    else if(hasSell){ st = 'ACTIVE SELL'; cls = 'SELL'; }
+    else { st = 'WAITING'; cls = 'WAITING'; }
+    const parts = [];
+    if(v && v.bs) parts.push('BuyStop ' + fp(v.bs.openPrice, d));
+    if(v && v.ss) parts.push('SellStop ' + fp(v.ss.openPrice, d));
+    myPos.forEach(p => parts.push((p.type === 'POSITION_TYPE_BUY' ? 'B' : 'S') + ' SL ' + (p.stopLoss ? fp(p.stopLoss, d) : '—')));
+    sub = parts.join(' · ') || 'កំពុងរៀបចំ...';
+  }
+  const el = $('botState'); el.textContent = st; el.className = 'big state-' + cls;
+  $('botSub').textContent = sub;
+  const pl = v && BOT.running ? v.myPos.reduce((a,p) => a + (p.profit||0) + (p.swap||0) + (p.commission||0), 0) : 0;
+  const pe = $('botPL'); pe.textContent = signed(pl); pe.className = 'num ' + pnlClass(pl);
+  pe.style.fontSize = '20px'; pe.style.fontWeight = '800';
+  $('botCycles').textContent = 'Cycle ' + BOT.cycles;
+  $('botStart').disabled = BOT.running; $('botStop').disabled = !BOT.running;
+  $('botBadge').style.display = BOT.running ? 'inline-block' : 'none';
+}
+
+async function keepAwake(on){
+  try{
+    if(on && 'wakeLock' in navigator && !BOT.wl){
+      BOT.wl = await navigator.wakeLock.request('screen');
+      BOT.wl.addEventListener('release', () => { BOT.wl = null; });
+    }else if(!on && BOT.wl){ await BOT.wl.release(); BOT.wl = null; }
+  }catch(e){}
+}
+document.addEventListener('visibilitychange', () => { if(!document.hidden && BOT.running) keepAwake(true); });
+
+async function botStart(){
+  if(!S.connected){ toast('សូមភ្ជាប់គណនីជាមុន', 'err'); return; }
+  if(BOT.running) return;
+  readBotForm();
+  const b = cfg.bot, sym = cfg.symbol;
+  if(!(b.lot > 0) || !(b.digit > 0) || !(b.gap > 0) || !(b.trail > 0)){ toast('Lot, Digit, Gap, Trail ត្រូវតែធំជាង 0', 'err'); return; }
+  await loadSpec(sym);
+  if(!S.specs[sym]) return;
+  const { d, pt } = symInfo(sym);
+  const p = S.price;
+  const row = (k, v) => `<div class="kv"><span>${k}</span><b class="num">${v}</b></div>`;
+  const ok = await modal('▶ START Bot · ' + sym,
+    row('Lot', volFor(sym, b.lot)) +
+    row('Buy Stop ≈', p ? fp(p.ask + b.digit * pt, d) : '+' + b.digit + ' pt') +
+    row('Sell Stop ≈', p ? fp(p.bid - b.digit * pt, d) : '−' + b.digit + ' pt') +
+    row('Gap / Step', b.gap + ' / ' + b.step + ' pt') +
+    row('BE → Trail', b.be + ' pt (+' + b.lock + ') → ' + b.trail + ' pt') +
+    row('SL / TP ដំបូង', (b.sl || 'គ្មាន') + ' / ' + (b.tp || 'គ្មាន')) +
+    row('Loop / SL Server', (b.loop ? 'ON' : 'OFF') + ' / ' + (b.server ? 'ON' : 'OFF')),
+    'START', 'green');
+  if(!ok) return;
+  BOT.symbol = sym; BOT.running = true; BOT.hadPos = false; BOT.cool = {}; BOT.seen = new Set(); BOT.view = null;
+  cfg.botRunning = true; saveCfg();
+  blog(`▶ START ${sym} · Lot ${volFor(sym, b.lot)} · Digit ${b.digit} · Gap ${b.gap} · BE ${b.be} · Trail ${b.trail}`, 'ok');
+  keepAwake(true);
+  BOT.stopLoop = loop(botTick, () => Math.max(1000, cfg.priceMs));
+  renderBot(); renderBotHints();
+}
+/* stop engine only (keeps orders) */
+function botHalt(msg){
+  BOT.running = false;
+  if(BOT.stopLoop){ BOT.stopLoop(); BOT.stopLoop = null; }
+  cfg.botRunning = false; saveCfg(); keepAwake(false);
+  if(msg) blog('■ ' + msg, 'err');
+  renderBot();
+}
+async function botStop(){
+  if(!BOT.running) return;
+  const ok = await modal('■ STOP Bot',
+    '<div class="km" style="line-height:1.7">Bot នឹងឈប់ ហើយ<b>លុប Buy Stop / Sell Stop</b> របស់ Bot។<br>Positions ដែលកំពុងបើក <b>នៅដដែល</b> ជាមួយ SL បច្ចុប្បន្ន។</div>', 'STOP', 'red');
+  if(!ok) return;
+  const sym = BOT.symbol;
+  botHalt('STOP');
+  for(let i = 0; i < 50 && BOT.busy; i++) await sleep(200);
+  if(!S.connected || !S.conn) return;
+  try{
+    const orders = await S.conn.getOrders();
+    for(const o of (orders || []).filter(o => Number(o.magic) === MAGIC && o.symbol === sym)){
+      try{ await S.conn.cancelOrder(String(o.id)); blog(`🗑 លុប ${shortType(o.type)} #${o.id}`); }
+      catch(e){ blog('❌ លុបមិនបាន #' + o.id + ': ' + errMsg(e), 'err'); }
+    }
+  }catch(e){ blog('❌ ' + errMsg(e), 'err'); }
+  pollAccount().catch(() => {});
+}
+
+$('botStart').onclick = botStart;
+$('botStop').onclick = botStop;
+$('botLogClear').onclick = () => { BOT.logs = []; renderBotLog(); };
+BOT_FIELDS.forEach(([id]) => { $(id).addEventListener('change', readBotForm); $(id).addEventListener('input', renderBotHints); });
+$('bLoop').addEventListener('change', readBotForm);
+$('bServer').addEventListener('change', readBotForm);
+
 /* ---------------- Init ---------------- */
 fillSettingsForm();
 renderSymbolChips(); renderLotChips(); renderAccount(); renderPositions(); renderPrice(); renderSymbolInfo();
+fillBotForm(); renderBot(); renderBotLog();
 setLocked(true);
 if(!loadToken() || !cfg.accountId) switchView('set');
 if('serviceWorker' in navigator && location.protocol==='https:'){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
